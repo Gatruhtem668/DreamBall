@@ -65,16 +65,22 @@ jobs:
           export_debug: true
           relative_export_path: build
 
-      - name: Verify APK exists
+      - name: Locate and normalize APK
         run: |
-          test -s build/DreamBall-android.apk
-          file build/DreamBall-android.apk
-          ls -lh build/DreamBall-android.apk
+          echo "Files produced by Godot export:"
+          find build -maxdepth 4 -type f -print
+          APK_PATH="$(find build -type f -name '*.apk' -print -quit)"
+          test -n "$APK_PATH"
+          test -s "$APK_PATH"
+          mkdir -p build/final
+          cp "$APK_PATH" build/final/DreamBall-android.apk
+          file build/final/DreamBall-android.apk
+          ls -lh build/final/DreamBall-android.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DreamBall-android-apk
-          path: build/DreamBall-android.apk
+          path: build/final/DreamBall-android.apk
           if-no-files-found: error
           retention-days: 14
